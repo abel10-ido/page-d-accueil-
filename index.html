@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elite Gestion Immo — Sécurisons vos revenus locatifs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #C9A84C;
+  --gold-light: #E8C96A;
+  --gold-dark: #A07830;
+  --green-deep: #060E06;
+  --green-dark: #0D1B0D;
+  --green-mid: #1B4332;
+  --green-light: #2D6A4F;
+  --green-pale: #52B788;
+  --white: #FAFAF7;
+  --cream: #F0EDE6;
+  --gray: #9CA3AF;
+  --gray-dark: #4B5563;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--green-deep);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ══════════════════════════════════════
+   CUSTOM CURSOR
+══════════════════════════════════════ */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform .15s ease, opacity .2s;
+  transform: translate(-50%,-50%);
+}
+.cursor-follower {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,168,76,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform .4s ease, opacity .2s;
+  transform: translate(-50%,-50%);
+}
+body:hover .cursor { opacity: 1; }
+
+/* ══════════════════════════════════════
+   NOISE OVERLAY
+══════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 1; opacity: 0.4;
+}
+
+/* ══════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 20px 60px;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: all .4s ease;
+}
+nav.scrolled {
+  background: rgba(6,14,6,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+  padding: 14px 60px;
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  letter-spacing: 4px;
+  color: var(--white);
+}
+.nav-logo span { color: var(--gold); }
+.nav-links {
+  display: flex; gap: 40px; list-style: none;
+}
+.nav-links a {
+  font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  text-decoration: none;
+  transition: color .2s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 1px; background: var(--gold);
+  transition: width .3s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta {
+  background: var(--gold); color: var(--green-deep) !important;
+  padding: 10px 24px; font-weight: 600 !important;
+  letter-spacing: 1.5px !important;
+}
+.nav-cta::after { display: none !important; }
+.nav-cta:hover { background: var(--gold-light) !important; color: var(--green-deep) !important; }
+.nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.nav-burger span { width: 26px; height: 2px; background: var(--gold); transition: all .3s; }
+
+/* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 140px 60px 80px;
+  position: relative; overflow: hidden;
+}
+
+/* Animated background grid */
+#hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridMove 20s linear infinite;
+}
+@keyframes gridMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+/* Radial glow */
+#hero::after {
+  content: '';
+  position: absolute;
+  top: 20%; left: 50%;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(27,67,50,0.6) 0%, transparent 70%);
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gold); font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase; padding: 8px 20px; border-radius: 30px;
+  margin-bottom: 40px;
+  animation: fadeUp .8s ease .2s both;
+}
+.hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(52px, 8vw, 110px);
+  font-weight: 700; line-height: 0.92;
+  letter-spacing: -2px;
+  animation: fadeUp .8s ease .4s both;
+}
+.hero-title .line1 { display: block; color: var(--white); }
+.hero-title .line2 { display: block; color: var(--gold); font-style: italic; }
+.hero-title .line3 { display: block; color: var(--white); }
+
+.hero-sub {
+  margin-top: 36px; font-size: 17px; color: rgba(255,255,255,0.55);
+  max-width: 520px; line-height: 1.8; font-weight: 300;
+  animation: fadeUp .8s ease .6s both;
+}
+
+.hero-actions {
+  margin-top: 52px; display: flex; gap: 20px; align-items: center;
+  animation: fadeUp .8s ease .8s both;
+}
+.btn-primary {
+  background: var(--gold);
+  color: var(--green-deep);
+  padding: 16px 40px; font-weight: 600; font-size: 13px;
+  letter-spacing: 2px; text-transform: uppercase;
+  text-decoration: none; border: none; cursor: pointer;
+  transition: all .25s; display: inline-block;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+.btn-secondary {
+  color: var(--white); font-size: 13px; letter-spacing: 2px;
+  text-transform: uppercase; text-decoration: none;
+  display: flex; align-items: center; gap: 12px;
+  transition: gap .25s;
+}
+.btn-secondary:hover { gap: 18px; }
+.btn-secondary .arrow { color: var(--gold); font-size: 18px; }
+
+.hero-stats {
+  position: absolute; right: 60px; bottom: 80px; z-index: 2;
+  display: flex; flex-direction: column; gap: 24px;
+  animation: fadeLeft .8s ease 1s both;
+}
+.stat-item { text-align: right; }
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 48px; letter-spacing: 2px; line-height: 1;
+  color: var(--gold);
+}
+.stat-label { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+.hero-scroll {
+  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  z-index: 2; animation: fadeUp 1s ease 1.4s both;
+}
+.scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, rgba(201,168,76,0.6), transparent); animation: scrollLine 2s ease infinite; }
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.scroll-text { font-size: 9px; letter-spacing: 3px; color: rgba(255,255,255,0.3); text-transform: uppercase; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(30px); }
+  to { opacity:1; transform: translateY(0); }
+}
+@keyframes fadeLeft {
+  from { opacity:0; transform: translateX(30px); }
+  to { opacity:1; transform: translateX(0); }
+}
+
+/* ══════════════════════════════════════
+   MARQUEE
+══════════════════════════════════════ */
+.marquee-wrap {
+  border-top: 1px solid rgba(201,168,76,0.15);
+  border-bottom: 1px solid rgba(201,168,76,0.15);
+  background: rgba(201,168,76,0.04);
+  padding: 14px 0; overflow: hidden; white-space: nowrap;
+}
+.marquee-track {
+  display: inline-flex; gap: 60px;
+  animation: marquee 25s linear infinite;
+}
+.marquee-item {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px; letter-spacing: 4px;
+  color: rgba(201,168,76,0.5);
+}
+.marquee-item .dot { color: var(--gold); margin-right: 60px; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ══════════════════════════════════════
+   SECTION COMMON
+══════════════════════════════════════ */
+section { padding: 120px 60px; position: relative; }
+
+.section-tag {
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.section-tag::before { content:''; width:30px; height:1px; background:var(--gold); }
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 700; line-height: 1.05;
+  letter-spacing: -1px;
+}
+.section-title em { color: var(--gold); font-style: italic; }
+
+/* Reveal animation */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ══════════════════════════════════════
+   SERVICES
+══════════════════════════════════════ */
+#services { background: var(--green-dark); }
+
+.services-header {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+  align-items: end; margin-bottom: 80px;
+}
+.services-intro {
+  font-size: 16px; color: rgba(255,255,255,0.5);
+  line-height: 1.8; font-weight: 300;
+}
+
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+
+.service-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 48px 40px;
+  position: relative; overflow: hidden;
+  transition: all .3s ease;
+  cursor: default;
+}
+.service-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  transform: scaleX(0); transition: transform .4s ease;
+}
+.service-card:hover { background: rgba(201,168,76,0.04); transform: translateY(-4px); }
+.service-card:hover::before { transform: scaleX(1); }
+
+.service-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 56px; color: rgba(201,168,76,0.1);
+  line-height: 1; margin-bottom: 24px;
+  transition: color .3s;
+}
+.service-card:hover .service-num { color: rgba(201,168,76,0.25); }
+
+.service-icon {
+  width: 48px; height: 48px; margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.2);
+  font-size: 22px;
+}
+
+.service-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 700; margin-bottom: 12px;
+  color: var(--white);
+}
+
+.service-desc { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.7; margin-bottom: 24px; }
+
+.service-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px; color: var(--gold); letter-spacing: 2px;
+}
+.service-price-note { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 4px; }
+
+/* ══════════════════════════════════════
+   PROCESS
+══════════════════════════════════════ */
+#process {
+  background: linear-gradient(180deg, var(--green-dark) 0%, var(--green-deep) 100%);
+}
+
+.process-header { text-align: center; margin-bottom: 80px; }
+.process-header .section-tag { justify-content: center; }
+.process-header .section-tag::before { display: none; }
+
+.process-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  position: relative; gap: 0;
+}
+.process-steps::before {
+  content: '';
+  position: absolute; top: 52px; left: 12.5%; right: 12.5%;
+  height: 1px; background: linear-gradient(to right, transparent, rgba(201,168,76,0.3), rgba(201,168,76,0.3), transparent);
+}
+
+.step-card { padding: 0 30px; text-align: center; }
+
+.step-num-wrap {
+  width: 80px; height: 80px; margin: 0 auto 32px;
+  background: var(--green-dark);
+  border: 1px solid rgba(201,168,76,0.3);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1;
+  transition: all .3s;
+}
+.step-num-wrap:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.step-num-wrap:hover .step-num { color: var(--green-deep); }
+
+.step-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px; color: var(--gold); letter-spacing: 2px;
+  transition: color .3s;
+}
+
+.step-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700; margin-bottom: 12px;
+}
+
+.step-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.7; }
+
+/* ══════════════════════════════════════
+   WHY US
+══════════════════════════════════════ */
+#why {
+  background: var(--green-deep);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 100px;
+  align-items: center; padding: 120px 60px;
+}
+
+.why-visual {
+  position: relative; height: 600px;
+}
+.why-bg-block {
+  position: absolute; top: 40px; left: 40px; right: 0; bottom: 0;
+  background: var(--green-mid); border: 1px solid rgba(201,168,76,0.2);
+}
+.why-main-block {
+  position: absolute; top: 0; left: 0; right: 40px; bottom: 40px;
+  background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+  border: 1px solid rgba(201,168,76,0.15);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 40px;
+  overflow: hidden;
+}
+.why-main-block::before {
+  content: 'EGI';
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 200px; color: rgba(201,168,76,0.05);
+  position: absolute; right: -20px; bottom: -20px;
+  line-height: 1; letter-spacing: -4px;
+}
+.why-big-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 100px; color: var(--gold); line-height: 1;
+  letter-spacing: 2px;
+}
+.why-big-label { font-size: 16px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+.why-accent-block {
+  position: absolute; bottom: -20px; right: -20px;
+  width: 180px; height: 180px;
+  background: var(--gold);
+  display: flex; flex-direction: column; justify-content: center;
+  align-items: center;
+}
+.why-accent-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px; color: var(--green-deep); line-height: 1;
+}
+.why-accent-label { font-size: 11px; color: rgba(0,0,0,0.6); text-align: center; line-height: 1.3; margin-top: 4px; }
+
+.why-content { }
+
+.why-points { margin-top: 50px; display: flex; flex-direction: column; gap: 24px; }
+
+.why-point {
+  display: flex; gap: 24px; align-items: flex-start;
+  padding: 24px; border: 1px solid rgba(255,255,255,0.05);
+  transition: all .3s;
+}
+.why-point:hover {
+  border-color: rgba(201,168,76,0.2);
+  background: rgba(201,168,76,0.04);
+}
+.why-point-icon {
+  width: 44px; height: 44px; min-width: 44px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.why-point-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.why-point-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+
+/* ══════════════════════════════════════
+   TARIFS
+══════════════════════════════════════ */
+#tarifs { background: var(--green-dark); }
+
+.tarifs-header { text-align: center; margin-bottom: 80px; }
+.tarifs-header .section-tag { justify-content: center; }
+.tarifs-header .section-tag::before { display: none; }
+
+.tarifs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 960px; margin: 0 auto; }
+
+.tarif-card {
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 48px 40px;
+  position: relative; overflow: hidden;
+  transition: transform .3s, border-color .3s;
+}
+.tarif-card:hover { transform: translateY(-6px); border-color: rgba(201,168,76,0.3); }
+.tarif-card.featured {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.05);
+}
+.tarif-badge {
+  position: absolute; top: 24px; right: 24px;
+  background: var(--gold); color: var(--green-deep);
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  padding: 4px 12px; text-transform: uppercase;
+}
+.tarif-name { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gray); margin-bottom: 20px; }
+.tarif-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 64px; color: var(--gold); line-height: 1;
+  letter-spacing: 2px;
+}
+.tarif-price span { font-size: 22px; color: rgba(255,255,255,0.5); }
+.tarif-desc { font-size: 13px; color: rgba(255,255,255,0.4); margin: 16px 0 32px; line-height: 1.6; }
+.tarif-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+.tarif-features li {
+  font-size: 13px; color: rgba(255,255,255,0.65);
+  display: flex; align-items: center; gap: 10px;
+}
+.tarif-features li::before { content: '✓'; color: var(--gold); font-weight: 700; font-size: 12px; }
+.tarif-cta {
+  display: block; text-align: center;
+  padding: 14px; border: 1px solid rgba(201,168,76,0.4);
+  color: var(--gold); font-size: 12px; letter-spacing: 2px;
+  text-transform: uppercase; text-decoration: none;
+  transition: all .25s;
+}
+.tarif-cta:hover, .tarif-card.featured .tarif-cta {
+  background: var(--gold); color: var(--green-deep);
+}
+
+/* ══════════════════════════════════════
+   CHIFFRES
+══════════════════════════════════════ */
+#chiffres {
+  background: var(--gold);
+  padding: 80px 60px;
+}
+
+.chiffres-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 60px; align-items: center;
+}
+.chiffre-item { text-align: center; }
+.chiffre-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px; color: var(--green-deep); line-height: 1;
+  letter-spacing: 2px;
+}
+.chiffre-label {
+  font-size: 12px; color: rgba(0,0,0,0.55);
+  letter-spacing: 2px; text-transform: uppercase; margin-top: 8px;
+}
+.chiffre-divider { width: 1px; height: 80px; background: rgba(0,0,0,0.15); margin: 0 auto; }
+
+/* ══════════════════════════════════════
+   ZONES
+══════════════════════════════════════ */
+#zones { background: var(--green-deep); }
+
+.zones-header { margin-bottom: 60px; }
+.zones-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+.zone-card {
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 36px 32px;
+  position: relative; overflow: hidden;
+  transition: all .3s;
+}
+.zone-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .4s;
+}
+.zone-card:hover { border-color: rgba(201,168,76,0.2); }
+.zone-card:hover::after { transform: scaleX(1); }
+
+.zone-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 700; margin-bottom: 8px;
+}
+.zone-city { font-size: 11px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; }
+.zone-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.7; margin-bottom: 24px; }
+.zone-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.zone-tag {
+  font-size: 10px; letter-spacing: 1px;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 4px 10px; color: rgba(255,255,255,0.45);
+}
+
+/* ══════════════════════════════════════
+   CONTACT
+══════════════════════════════════════ */
+#contact { background: var(--green-dark); }
+
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }
+
+.contact-info { }
+.contact-info .section-title { margin-bottom: 32px; }
+.contact-desc { font-size: 16px; color: rgba(255,255,255,0.45); line-height: 1.8; margin-bottom: 48px; }
+
+.contact-details { display: flex; flex-direction: column; gap: 20px; }
+.contact-item {
+  display: flex; align-items: center; gap: 20px;
+  padding: 20px 24px;
+  border: 1px solid rgba(255,255,255,0.06);
+  transition: border-color .25s;
+}
+.contact-item:hover { border-color: rgba(201,168,76,0.25); }
+.contact-item-icon {
+  width: 44px; height: 44px; min-width: 44px;
+  background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.2);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.contact-item-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.contact-item-value { font-size: 14px; color: var(--white); }
+
+.contact-form { display: flex; flex-direction: column; gap: 20px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+.form-input, .form-select, .form-textarea {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--white); font-family: 'Outfit', sans-serif;
+  font-size: 14px; padding: 14px 18px;
+  transition: border-color .25s, background .25s;
+  outline: none; width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.05);
+}
+.form-select { cursor: pointer; }
+.form-select option { background: var(--green-dark); }
+.form-textarea { resize: vertical; min-height: 120px; }
+.form-submit {
+  background: var(--gold); color: var(--green-deep);
+  border: none; padding: 16px 40px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer;
+  transition: all .25s; align-self: flex-start;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.form-submit:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+/* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+footer {
+  background: var(--green-deep);
+  border-top: 1px solid rgba(201,168,76,0.12);
+  padding: 60px 60px 30px;
+}
+.footer-top {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px;
+  margin-bottom: 60px;
+}
+.footer-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px; letter-spacing: 4px; color: var(--white); margin-bottom: 4px;
+}
+.footer-logo span { color: var(--gold); }
+.footer-tagline { font-size: 13px; color: rgba(255,255,255,0.35); margin-bottom: 24px; font-style: italic; font-family: 'Cormorant Garamond', serif; }
+.footer-founder { font-size: 12px; color: rgba(255,255,255,0.25); }
+.footer-founder strong { color: rgba(201,168,76,0.7); }
+
+.footer-col-title { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { font-size: 13px; color: rgba(255,255,255,0.4); text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: var(--gold); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.05);
+  padding-top: 30px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-copy { font-size: 12px; color: rgba(255,255,255,0.2); }
+.footer-copy strong { color: rgba(201,168,76,0.5); }
+
+/* ══════════════════════════════════════
+   MOBILE
+══════════════════════════════════════ */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  nav.scrolled { padding: 12px 24px; }
+  .nav-links { display: none; }
+  .nav-burger { display: flex; }
+  .nav-links.open {
+    display: flex; flex-direction: column;
+    position: fixed; inset: 0; background: var(--green-deep);
+    justify-content: center; align-items: center; gap: 30px; z-index: 999;
+  }
+  .nav-links.open a { font-size: 22px; }
+  section, #hero { padding: 80px 24px; }
+  #why { grid-template-columns: 1fr; padding: 80px 24px; }
+  .why-visual { display: none; }
+  .services-header { grid-template-columns: 1fr; gap: 20px; }
+  .services-grid { grid-template-columns: 1fr; }
+  .process-steps { grid-template-columns: 1fr 1fr; }
+  .process-steps::before { display: none; }
+  .tarifs-grid { grid-template-columns: 1fr; }
+  .chiffres-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .zones-grid { grid-template-columns: 1fr; }
+  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  .form-row { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 40px; }
+  .hero-stats { display: none; }
+  .hero-title { font-size: 48px; }
+  .cursor, .cursor-follower { display: none; }
+  body { cursor: auto; }
+}
+
+/* Toast notification */
+.toast {
+  position: fixed; bottom: 30px; right: 30px;
+  background: var(--gold); color: var(--green-deep);
+  padding: 14px 28px; font-weight: 600; font-size: 13px;
+  letter-spacing: 1px; z-index: 9999;
+  transform: translateY(100px); opacity: 0;
+  transition: all .4s cubic-bezier(.34,1.56,.64,1);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* Mobile nav overlay close */
+.nav-close { display: none; }
+.nav-links.open .nav-close { display: block; position: absolute; top: 24px; right: 24px; font-size: 28px; cursor: pointer; color: var(--gold); background: none; border: none; }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="follower"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Message envoyé avec succès</div>
+
+<!-- ══════════════ NAVIGATION ══════════════ -->
+<nav id="navbar">
+  <div class="nav-logo">Elite <span>Gestion</span> Immo</div>
+  <ul class="nav-links" id="navLinks">
+    <button class="nav-close" onclick="closeNav()">✕</button>
+    <li><a href="#services" onclick="closeNav()">Services</a></li>
+    <li><a href="#process" onclick="closeNav()">Comment ça marche</a></li>
+    <li><a href="#tarifs" onclick="closeNav()">Tarifs</a></li>
+    <li><a href="#zones" onclick="closeNav()">Zones</a></li>
+    <li><a href="#contact" onclick="closeNav()" class="nav-cta">Nous contacter</a></li>
+  </ul>
+  <div class="nav-burger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Abidjan, Côte d'Ivoire</div>
+    <h1 class="hero-title">
+      <span class="line1">Votre patrimoine,</span>
+      <span class="line2">notre expertise.</span>
+      <span class="line3">Vos revenus, sécurisés.</span>
+    </h1>
+    <p class="hero-sub">Elite Gestion Immo prend en charge la gestion totale de vos biens immobiliers. Nous collectons vos loyers, gérons vos locataires et vous remettrons vos revenus — sans stress, sans impayés.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Confier mon bien</a>
+      <a href="#services" class="btn-secondary">Découvrir nos services <span class="arrow">→</span></a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">10%</div>
+      <div class="stat-label">Commission seulement</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">48H</div>
+      <div class="stat-label">Pour démarrer</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Transparence</div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <div class="scroll-text">Défiler</div>
+  </div>
+</section>
+
+<!-- ══════════════ MARQUEE ══════════════ -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">GESTION LOCATIVE <span class="dot">◆</span></span>
+    <span class="marquee-item">RECOUVREMENT DE LOYERS <span class="dot">◆</span></span>
+    <span class="marquee-item">MISE EN LOCATION <span class="dot">◆</span></span>
+    <span class="marquee-item">SUIVI DES LOCATAIRES <span class="dot">◆</span></span>
+    <span class="marquee-item">RAPPORTS MENSUELS <span class="dot">◆</span></span>
+    <span class="marquee-item">CONSEIL IMMOBILIER <span class="dot">◆</span></span>
+    <span class="marquee-item">GESTION LOCATIVE <span class="dot">◆</span></span>
+    <span class="marquee-item">RECOUVREMENT DE LOYERS <span class="dot">◆</span></span>
+    <span class="marquee-item">MISE EN LOCATION <span class="dot">◆</span></span>
+    <span class="marquee-item">SUIVI DES LOCATAIRES <span class="dot">◆</span></span>
+    <span class="marquee-item">RAPPORTS MENSUELS <span class="dot">◆</span></span>
+    <span class="marquee-item">CONSEIL IMMOBILIER <span class="dot">◆</span></span>
+  </div>
+</div>
+
+<!-- ══════════════ SERVICES ══════════════ -->
+<section id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-tag">Nos prestations</div>
+      <h2 class="section-title">Ce que nous <em>faisons</em> pour vous</h2>
+    </div>
+    <p class="services-intro">De la mise en location à la remise des loyers, Elite Gestion Immo couvre chaque étape de la gestion locative avec rigueur et professionnalisme.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">🏠</div>
+      <div class="service-title">Gestion locative complète</div>
+      <div class="service-desc">Nous gérons votre bien de A à Z — sélection des locataires, collecte des loyers, gestion des réclamations et suivi mensuel détaillé.</div>
+      <div class="service-price">5% – 10%</div>
+      <div class="service-price-note">du loyer mensuel</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">02</div>
+      <div class="service-icon">🔑</div>
+      <div class="service-title">Mise en location</div>
+      <div class="service-desc">Recherche active de locataires solvables, vérification des dossiers, rédaction du bail et état des lieux d'entrée professionnel.</div>
+      <div class="service-price">1 mois</div>
+      <div class="service-price-note">de loyer à la signature</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">03</div>
+      <div class="service-icon">💰</div>
+      <div class="service-title">Recouvrement d'impayés</div>
+      <div class="service-desc">Relances structurées et recouvrement amiable des loyers en retard. Notre processus J-5 / J+5 / J+10 garantit le meilleur taux de recouvrement.</div>
+      <div class="service-price">15% – 30%</div>
+      <div class="service-price-note">du montant recouvré</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">04</div>
+      <div class="service-icon">🔧</div>
+      <div class="service-title">Coordination des travaux</div>
+      <div class="service-desc">Nous supervisisons les réparations et l'entretien de votre bien. Devis, suivi chantier et contrôle qualité inclus.</div>
+      <div class="service-price">10% – 20%</div>
+      <div class="service-price-note">de marge sur intervention</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">05</div>
+      <div class="service-icon">📊</div>
+      <div class="service-title">Reporting mensuel</div>
+      <div class="service-desc">Un rapport complet vous est remis chaque fin de mois : état des paiements, actions menées, solde et prévisions.</div>
+      <div class="service-price">Inclus</div>
+      <div class="service-price-note">dans tous les forfaits</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">06</div>
+      <div class="service-icon">💼</div>
+      <div class="service-title">Conseil immobilier</div>
+      <div class="service-desc">Optimisation de votre patrimoine, conseils en investissement locatif et accompagnement pour maximiser votre rentabilité à Abidjan.</div>
+      <div class="service-price">Sur devis</div>
+      <div class="service-price-note">selon la mission</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PROCESS ══════════════ -->
+<section id="process">
+  <div class="process-header reveal">
+    <div class="section-tag">Simple & efficace</div>
+    <h2 class="section-title">Comment ça <em>marche</em> ?</h2>
+    <p style="font-size:16px;color:rgba(255,255,255,0.45);margin-top:16px;max-width:500px;margin-left:auto;margin-right:auto">Confier votre bien à EGI prend moins de 48 heures. Voici les 4 étapes.</p>
+  </div>
+  <div class="process-steps">
+    <div class="step-card reveal">
+      <div class="step-num-wrap"><div class="step-num">01</div></div>
+      <div class="step-title">Premier contact</div>
+      <div class="step-desc">Vous nous contactez via le formulaire ou WhatsApp. Nous organisons une rencontre dans les 24h pour étudier votre bien.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num-wrap"><div class="step-num">02</div></div>
+      <div class="step-title">Signature du mandat</div>
+      <div class="step-desc">Nous établissons un contrat de gestion clair, transparent et protecteur pour les deux parties. Durée, commissions, responsabilités.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num-wrap"><div class="step-num">03</div></div>
+      <div class="step-title">Prise en charge</div>
+      <div class="step-desc">EGI prend le contrôle opérationnel. Locataire en place ou recherche active. Vous n'avez plus rien à gérer.</div>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num-wrap"><div class="step-num">04</div></div>
+      <div class="step-title">Versement mensuel</div>
+      <div class="step-desc">Chaque mois, vous recevez votre loyer net avec un rapport détaillé. Notre commission est déduite automatiquement.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ WHY US ══════════════ -->
+<section id="why" style="padding:120px 60px;">
+  <div class="why-visual reveal">
+    <div class="why-bg-block"></div>
+    <div class="why-main-block">
+      <div class="why-big-num">90%</div>
+      <div class="why-big-label">Taux de recouvrement moyen</div>
+    </div>
+    <div class="why-accent-block">
+      <div class="why-accent-num">48H</div>
+      <div class="why-accent-label">Délai de prise en charge</div>
+    </div>
+  </div>
+  <div class="why-content reveal">
+    <div class="section-tag">Notre différence</div>
+    <h2 class="section-title">Pourquoi choisir <em>EGI</em> ?</h2>
+    <div class="why-points">
+      <div class="why-point">
+        <div class="why-point-icon">🛡️</div>
+        <div>
+          <div class="why-point-title">Sécurisation garantie des loyers</div>
+          <div class="why-point-desc">Notre processus de relance structuré (J-5, J+5, J+10) assure le meilleur taux de recouvrement du marché. Vous êtes payé même en cas de difficulté locataire.</div>
+        </div>
+      </div>
+      <div class="why-point">
+        <div class="why-point-icon">📋</div>
+        <div>
+          <div class="why-point-title">Transparence totale</div>
+          <div class="why-point-desc">Rapport mensuel détaillé remis à chaque propriétaire. Vous savez exactement ce qui se passe avec votre bien à tout moment.</div>
+        </div>
+      </div>
+      <div class="why-point">
+        <div class="why-point-icon">⚡</div>
+        <div>
+          <div class="why-point-title">Réactivité digitale</div>
+          <div class="why-point-desc">Communication instantanée via WhatsApp Business, paiements Mobile Money traçables, zéro délai administratif superflu.</div>
+        </div>
+      </div>
+      <div class="why-point">
+        <div class="why-point-icon">🤝</div>
+        <div>
+          <div class="why-point-title">Relation de confiance durable</div>
+          <div class="why-point-desc">Nous construisons des partenariats long terme avec nos bailleurs. Votre succès est notre réputation — nous traitons votre bien comme le nôtre.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CHIFFRES ══════════════ -->
+<section id="chiffres" style="padding:80px 60px;">
+  <div class="chiffres-grid">
+    <div class="chiffre-item reveal">
+      <div class="chiffre-num">10%</div>
+      <div class="chiffre-label">Commission mensuelle seulement</div>
+    </div>
+    <div class="chiffre-item reveal">
+      <div class="chiffre-num">48H</div>
+      <div class="chiffre-label">Pour démarrer la gestion</div>
+    </div>
+    <div class="chiffre-item reveal">
+      <div class="chiffre-num">90%</div>
+      <div class="chiffre-label">Taux de recouvrement cible</div>
+    </div>
+    <div class="chiffre-item reveal">
+      <div class="chiffre-num">100%</div>
+      <div class="chiffre-label">Transparence & reporting</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TARIFS ══════════════ -->
+<section id="tarifs">
+  <div class="tarifs-header reveal">
+    <div class="section-tag">Nos offres</div>
+    <h2 class="section-title">Des tarifs <em>clairs</em> et transparents</h2>
+    <p style="font-size:15px;color:rgba(255,255,255,0.4);margin-top:12px;max-width:480px;margin-left:auto;margin-right:auto">Aucun frais caché. Vous ne payez que si nous encaissons votre loyer.</p>
+  </div>
+  <div class="tarifs-grid">
+    <div class="tarif-card reveal">
+      <div class="tarif-name">Essentiel</div>
+      <div class="tarif-price">5<span>%</span></div>
+      <div class="tarif-desc">Pour les propriétaires avec locataires déjà en place souhaitant déléguer la collecte.</div>
+      <ul class="tarif-features">
+        <li>Collecte mensuelle des loyers</li>
+        <li>Relance en cas d'impayé</li>
+        <li>Rapport mensuel basique</li>
+        <li>Paiement via Mobile Money</li>
+      </ul>
+      <a href="#contact" class="tarif-cta">Choisir ce forfait</a>
+    </div>
+    <div class="tarif-card featured reveal">
+      <div class="tarif-badge">Recommandé</div>
+      <div class="tarif-name">Premium</div>
+      <div class="tarif-price">10<span>%</span></div>
+      <div class="tarif-desc">La gestion locative complète pour propriétaires souhaitant une tranquillité totale.</div>
+      <ul class="tarif-features">
+        <li>Tout le forfait Essentiel</li>
+        <li>Mise en location incluse</li>
+        <li>Sélection rigoureuse des locataires</li>
+        <li>Rapport mensuel premium</li>
+        <li>Coordination des petits travaux</li>
+        <li>Suivi juridique amiable</li>
+      </ul>
+      <a href="#contact" class="tarif-cta">Choisir ce forfait</a>
+    </div>
+    <div class="tarif-card reveal">
+      <div class="tarif-name">Sur mesure</div>
+      <div class="tarif-price">?<span>%</span></div>
+      <div class="tarif-desc">Pour les propriétaires avec plusieurs biens ou besoins spécifiques. Tarification négociée.</div>
+      <ul class="tarif-features">
+        <li>Portefeuille multi-biens</li>
+        <li>Commission dégressive</li>
+        <li>Gestionnaire dédié</li>
+        <li>Tableau de bord personnalisé</li>
+        <li>Conseil en investissement</li>
+      </ul>
+      <a href="#contact" class="tarif-cta">Obtenir un devis</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ ZONES ══════════════ -->
+<section id="zones">
+  <div class="zones-header reveal">
+    <div class="section-tag">Zones d'intervention</div>
+    <h2 class="section-title">Nous opérons dans les <em>meilleures zones</em> d'Abidjan</h2>
+  </div>
+  <div class="zones-grid">
+    <div class="zone-card reveal">
+      <div class="zone-name">Angré</div>
+      <div class="zone-city">Cocody · Abidjan</div>
+      <div class="zone-desc">Zone résidentielle premium à forte demande. Clientèle cadres, expatriés et diaspora. Loyers moyens entre 150 000 et 500 000 FCFA.</div>
+      <div class="zone-tags">
+        <span class="zone-tag">Expatriés</span>
+        <span class="zone-tag">Cadres</span>
+        <span class="zone-tag">Premium</span>
+        <span class="zone-tag">Forte demande</span>
+      </div>
+    </div>
+    <div class="zone-card reveal">
+      <div class="zone-name">Marcory</div>
+      <div class="zone-city">Zone 4 · Abidjan</div>
+      <div class="zone-desc">Quartier d'affaires stratégique proche de l'aéroport. Idéal pour la location courte durée et les professionnels en mission.</div>
+      <div class="zone-tags">
+        <span class="zone-tag">Business</span>
+        <span class="zone-tag">Court séjour</span>
+        <span class="zone-tag">Aéroport</span>
+        <span class="zone-tag">Professionnel</span>
+      </div>
+    </div>
+    <div class="zone-card reveal">
+      <div class="zone-name">Cocody</div>
+      <div class="zone-city">Centre · Abidjan</div>
+      <div class="zone-desc">Le quartier résidentiel historique d'Abidjan. Ambassades, universités, institutions. Demande régulière et locataires solvables.</div>
+      <div class="zone-tags">
+        <span class="zone-tag">Ambassades</span>
+        <span class="zone-tag">Institutions</span>
+        <span class="zone-tag">Stable</span>
+      </div>
+    </div>
+    <div class="zone-card reveal">
+      <div class="zone-name">Riviera</div>
+      <div class="zone-city">Cocody · Abidjan</div>
+      <div class="zone-desc">Extension haut de gamme de Cocody. Villas et appartements de standing, clientèle internationale et cadres supérieurs.</div>
+      <div class="zone-tags">
+        <span class="zone-tag">Villas</span>
+        <span class="zone-tag">Standing</span>
+        <span class="zone-tag">International</span>
+      </div>
+    </div>
+    <div class="zone-card reveal">
+      <div class="zone-name">Plateau</div>
+      <div class="zone-city">Centre des affaires · Abidjan</div>
+      <div class="zone-desc">Le CBD d'Abidjan. Bureaux, commerces et résidences de passage. Forte rentabilité pour les petites surfaces meublées.</div>
+      <div class="zone-tags">
+        <span class="zone-tag">CBD</span>
+        <span class="zone-tag">Meublé</span>
+        <span class="zone-tag">Haute rentabilité</span>
+      </div>
+    </div>
+    <div class="zone-card reveal">
+      <div class="zone-name">Yopougon</div>
+      <div class="zone-city">Ouest · Abidjan</div>
+      <div class="zone-desc">La commune la plus peuplée d'Abidjan. Volume important, loyers accessibles et forte demande locative populaire et intermédiaire.</div>
+      <div class="zone-tags">
+        <span class="zone-tag">Volume</span>
+        <span class="zone-tag">Accessible</span>
+        <span class="zone-tag">Forte demande</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CONTACT ══════════════ -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <div class="section-tag">Parlons-en</div>
+      <h2 class="section-title">Confier votre bien à <em>EGI</em></h2>
+      <p class="contact-desc">Vous avez un bien immobilier à Abidjan et vous souhaitez déléguer la gestion ? Contactez-nous. Nous vous répondons dans les 24 heures.</p>
+      <div class="contact-details">
+        <div class="contact-item">
+          <div class="contact-item-icon">📍</div>
+          <div>
+            <div class="contact-item-label">Localisation</div>
+            <div class="contact-item-value">Abidjan, Côte d'Ivoire</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">📱</div>
+          <div>
+            <div class="contact-item-label">WhatsApp & Téléphone</div>
+            <div class="contact-item-value">+225 00 00 00 00</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">✉️</div>
+          <div>
+            <div class="contact-item-label">Email</div>
+            <div class="contact-item-value">contact@elitegestimmo.ci</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">🕐</div>
+          <div>
+            <div class="contact-item-label">Disponibilité</div>
+            <div class="contact-item-value">Lundi – Samedi · 8h à 18h</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <form class="contact-form" onsubmit="submitForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Prénom & Nom</label>
+            <input type="text" class="form-input" placeholder="Ex: Adebayo Kofi" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Téléphone / WhatsApp</label>
+            <input type="tel" class="form-input" placeholder="+225 00 00 00 00" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" placeholder="votre@email.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type de bien</label>
+            <select class="form-select form-input">
+              <option value="">Sélectionner...</option>
+              <option>Studio / Chambre</option>
+              <option>Appartement T2</option>
+              <option>Appartement T3+</option>
+              <option>Villa</option>
+              <option>Immeuble entier</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Zone / Quartier</label>
+            <select class="form-select form-input">
+              <option value="">Sélectionner...</option>
+              <option>Angré</option>
+              <option>Marcory / Zone 4</option>
+              <option>Cocody</option>
+              <option>Riviera</option>
+              <option>Plateau</option>
+              <option>Yopougon</option>
+              <option>Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Votre message</label>
+          <textarea class="form-textarea" placeholder="Décrivez votre bien et vos besoins..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Envoyer ma demande →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">Elite <span>Gestion</span> Immo</div>
+      <div class="footer-tagline">Sécurisons vos revenus locatifs</div>
+      <div class="footer-founder">Par <strong>Idowu Abel Ayotunde</strong><br>Directeur Général · EGI</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#services">Gestion locative</a></li>
+        <li><a href="#services">Mise en location</a></li>
+        <li><a href="#services">Recouvrement</a></li>
+        <li><a href="#services">Coordination travaux</a></li>
+        <li><a href="#services">Conseil immobilier</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Zones</div>
+      <ul class="footer-links">
+        <li><a href="#zones">Angré</a></li>
+        <li><a href="#zones">Marcory / Zone 4</a></li>
+        <li><a href="#zones">Cocody</a></li>
+        <li><a href="#zones">Riviera</a></li>
+        <li><a href="#zones">Plateau</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#contact">Nous écrire</a></li>
+        <li><a href="#contact">WhatsApp</a></li>
+        <li><a href="#tarifs">Nos tarifs</a></li>
+        <li><a href="#process">Comment ça marche</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 <strong>Elite Gestion Immo</strong> · Tous droits réservés · Abidjan, Côte d'Ivoire</div>
+    <div class="footer-copy">Immatriculé au <strong>CEPICI</strong> · Côte d'Ivoire</div>
+  </div>
+</footer>
+
+<script>
+// ── Cursor ──
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('follower');
+let mx=0, my=0, fx=0, fy=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+});
+function animFollower() {
+  fx += (mx-fx)*0.12; fy += (my-fy)*0.12;
+  follower.style.left = fx+'px'; follower.style.top = fy+'px';
+  requestAnimationFrame(animFollower);
+}
+animFollower();
+document.querySelectorAll('a,button,.service-card,.why-point,.tarif-card,.zone-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform='translate(-50%,-50%) scale(2.5)'; cursor.style.background='transparent'; cursor.style.border='1px solid var(--gold)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform='translate(-50%,-50%) scale(1)'; cursor.style.background='var(--gold)'; cursor.style.border='none'; });
+});
+
+// ── Navbar scroll ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── Reveal on scroll ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e,i) => {
+    if(e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i*80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// ── Mobile nav ──
+function toggleNav() { document.getElementById('navLinks').classList.toggle('open'); }
+function closeNav() { document.getElementById('navLinks').classList.remove('open'); }
+
+// ── Form submit ──
+function submitForm(e) {
+  e.preventDefault();
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+  e.target.reset();
+}
+
+// ── Counter animation ──
+function animateCounter(el, target, suffix='') {
+  let current = 0;
+  const duration = 1500;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.floor(current) + suffix;
+    if(current >= target) clearInterval(timer);
+  }, 16);
+}
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) {
+      const els = e.target.querySelectorAll('.chiffre-num');
+      els.forEach(el => {
+        const text = el.textContent;
+        const num = parseInt(text);
+        const suffix = text.replace(num.toString(), '');
+        animateCounter(el, num, suffix);
+      });
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+const chiffresSection = document.getElementById('chiffres');
+if(chiffresSection) counterObs.observe(chiffresSection);
+</script>
+</body>
+</html>
